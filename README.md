@@ -6,9 +6,9 @@ Permite administrar **categorías y productos**, registrar **entradas/salidas de
 
 **Release publicada:** [v1.0.0](https://github.com/JulianAscenzi/StockFlow/releases/tag/v1.0.0) · [CI del tag](https://github.com/JulianAscenzi/StockFlow/actions/runs/43548667219)
 
-![Dashboard de StockFlow: ventas, facturación y productos a reponer](docs/images/product-overview.png)
+![Demo de StockFlow (10s): catálogo, dashboard diario, historial y detalle de venta](docs/images/stockflow-demo.gif)
 
-Captura real del 2026-11-13, código `3699a59`, instancia local aislada con datos ficticios. Más vistas: [historial](docs/images/sales-history.png) y [detalle de venta](docs/images/sale-detail.png). Recorrido de cinco minutos: [guion de demostración](docs/portfolio/Guion%20de%20demostracion.md).
+Capturas reales del 2026-11-13, código `3699a59`, instancia local aislada con datos ficticios. Vistas individuales: [resumen de productos](docs/images/product-overview.png), [dashboard](docs/images/dashboard-demo.png), [historial](docs/images/sales-history.png) y [detalle de venta](docs/images/sale-detail.png). Recorrido de cinco minutos: [guion de demostración](docs/portfolio/Guion%20de%20demostracion.md).
 
 ## Qué demuestra
 
