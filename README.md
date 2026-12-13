@@ -1,49 +1,49 @@
 # StockFlow
 
-Aplicación web de inventario y ventas para pequeños comercios. Proyecto personal de portfolio enfocado en consistencia de datos, confiabilidad y entrega verificable.
+Inventory and sales web application for small businesses. Personal portfolio project focused on data consistency, reliability, and verifiable delivery.
 
-Permite administrar **categorías y productos**, registrar **entradas/salidas de inventario**, confirmar ventas con descuento de **stock**, consultar historial y un **dashboard diario**. Incluye autenticación de administrador con BCrypt/JWT para instalaciones privadas.
+Supports managing **categories and products**, recording **inventory movements (in/out)**, confirming sales with **stock** deduction, viewing sales history, and a **daily dashboard**. Includes administrator authentication with BCrypt/JWT for private deployments.
 
-**Release publicada:** [v1.0.0](https://github.com/JulianAscenzi/StockFlow/releases/tag/v1.0.0) · [CI del tag](https://github.com/JulianAscenzi/StockFlow/actions/runs/43548667219)
+**Published release:** [v1.0.0](https://github.com/JulianAscenzi/StockFlow/releases/tag/v1.0.0) · [Release CI run](https://github.com/JulianAscenzi/StockFlow/actions/runs/43548667219)
 
-![Demo de StockFlow (10s): catálogo, dashboard diario, historial y detalle de venta](docs/images/stockflow-demo.gif)
+![StockFlow demo (10s): catalog, daily dashboard, sales history, and sale detail](docs/images/stockflow-demo.gif)
 
-Capturas reales del 2026-11-13, código `3699a59`, instancia local aislada con datos ficticios. Vistas individuales: [resumen de productos](docs/images/product-overview.png), [dashboard](docs/images/dashboard-demo.png), [historial](docs/images/sales-history.png) y [detalle de venta](docs/images/sale-detail.png). Recorrido de cinco minutos: [guion de demostración](docs/portfolio/Guion%20de%20demostracion.md).
+Real captures from 2026-11-13, commit `3699a59`, isolated local instance with sample data. Individual views: [product overview](docs/images/product-overview.png), [dashboard](docs/images/dashboard-demo.png), [sales history](docs/images/sales-history.png), and [sale detail](docs/images/sale-detail.png). Five-minute walkthrough: [demo script](docs/portfolio/Guion%20de%20demostracion.md).
 
-## Qué demuestra
+## What it demonstrates
 
-| Área | Evidencia |
+| Area | Evidence |
 | --- | --- |
-| Backend Engineering / Databases | Monolito modular Java 21 + Spring Boot, PostgreSQL 17/Flyway, transacciones, concurrencia e idempotencia persistente. |
-| Testing | Unitarias, MVC, integración con PostgreSQL real y recorridos React/TypeScript en Chromium. |
-| Reliability / Observability | Probes, graceful shutdown, logs JSON/request ID, Micrometer, dashboards, SLI/SLO, error budget y alertas. |
-| Containers / Kubernetes / Platform Engineering | Compose reproducible, dos réplicas en kind, persistencia y Chart Helm con experimentos de recuperación. |
-| CI / Supply Chain | GitHub Actions valida y publica OCI en GHCR con SBOM/provenance y promoción por digest. |
-| Infrastructure as Code / Cloud Architecture | Terraform validado estáticamente, ADR ECS/EKS/EC2 y costos AWS evaluados; sin recursos AWS provisionados. |
+| Backend Engineering / Databases | Modular monolith in Java 21 + Spring Boot, PostgreSQL 17/Flyway, transactions, concurrency control, and persistent idempotency. |
+| Testing | Unit, MVC, real PostgreSQL integration tests, and React/TypeScript browser flows in Chromium. |
+| Reliability / Observability | Probes, graceful shutdown, JSON logs with request ID, Micrometer, dashboards, SLI/SLO, error budget, and alerts. |
+| Containers / Kubernetes / Platform Engineering | Reproducible Compose setup, two replicas in kind, persistent storage, and Helm chart with recovery experiments. |
+| CI / Supply Chain | GitHub Actions validates and publishes OCI images to GHCR with SBOM/provenance and digest-based promotion. |
+| Infrastructure as Code / Cloud Architecture | Statically validated Terraform, ECS/EKS/EC2 ADR, and AWS cost analysis; no AWS resources provisioned. |
 
-## Arquitectura
+## Architecture
 
 ```mermaid
 flowchart TB
-    User[Usuario] --> Frontend[Frontend React + TypeScript] --> Backend[Backend Spring Boot] --> DB[PostgreSQL]
-    subgraph Local[Laboratorio local: Kubernetes / Helm o Docker Compose]
+    User[User] --> Frontend[React + TypeScript Frontend] --> Backend[Spring Boot Backend] --> DB[PostgreSQL]
+    subgraph Local[Local lab: Kubernetes / Helm or Docker Compose]
       Frontend
       Backend
       DB
       Prom[Prometheus] --> Grafana[Grafana]
       Prom --> Alerts[Alertmanager]
     end
-    Backend -->|métricas consultadas por scraping| Prom
-    GitHub[GitHub] --> CI[CI: tests + OCI + smoke] --> GHCR[GHCR: artefactos por digest]
-    GHCR -.->|promoción manual| Local
-    TF[Terraform] -.-> AWS[Diseño AWS: ECS Fargate + ALB + RDS]
+    Backend -->|scraped metrics| Prom
+    GitHub[GitHub] --> CI[CI: tests + OCI + smoke] --> GHCR[GHCR: digest-pinned artifacts]
+    GHCR -.->|manual promotion| Local
+    TF[Terraform] -.-> AWS[AWS design: ECS Fargate + ALB + RDS]
 ```
 
-Las flechas discontinuas representan promoción manual y diseño sin provisionar. Kind tiene un nodo y PostgreSQL único; sus límites están documentados. [Arquitectura técnica](docs/ARCHITECTURE.md).
+Dashed arrows represent manual promotion and unprovisioned cloud design. Kind runs on a single node with a single PostgreSQL instance; its limits are documented. [Technical architecture](docs/ARCHITECTURE.md).
 
 ## Quick start
 
-Requisitos: Docker con Compose; Internet para el primer build.
+Prerequisites: Docker with Compose; internet access for the initial build.
 
 ```bash
 git clone https://github.com/JulianAscenzi/StockFlow.git
@@ -51,19 +51,19 @@ cd StockFlow
 cp .env.example .env
 ```
 
-Editá `.env`: reemplazá `POSTGRES_PASSWORD`, `APP_ADMIN_PASSWORD`, `APP_JWT_SECRET` y `GRAFANA_ADMIN_PASSWORD`. Generá **cada valor por separado** con `openssl rand -hex 32`; el JWT requiere al menos 32 caracteres. Conservá `APP_AUTH_ENABLED=true`.
+Edit `.env`: replace `POSTGRES_PASSWORD`, `APP_ADMIN_PASSWORD`, `APP_JWT_SECRET`, and `GRAFANA_ADMIN_PASSWORD`. Generate **each value separately** with `openssl rand -hex 32`; the JWT secret requires at least 32 characters. Keep `APP_AUTH_ENABLED=true`.
 
 ```bash
 docker compose up --build
 ```
 
-Abrí **http://localhost:5173** e ingresá con `APP_ADMIN_EMAIL` y tu contraseña. Creá categoría/producto → entrada de stock → venta → resumen. Grafana: http://localhost:3000. Para detener conservando datos: `docker compose down`.
+Open **http://localhost:5173** and sign in with `APP_ADMIN_EMAIL` and your password. Create a category/product → record stock entry → confirm a sale → view summary. Grafana: http://localhost:3000. To stop while preserving data: `docker compose down`.
 
-Configuración, puertos, desarrollo Maven/Vite y troubleshooting: [guía local](docs/LOCAL_DEVELOPMENT.md). La [demo Vercel/Render](docs/DEPLOYMENT.md) usa datos ficticios y depende de servicios gratuitos; no es necesaria para evaluar el repositorio.
+Configuration, ports, Maven/Vite development, and troubleshooting: [local development guide](docs/LOCAL_DEVELOPMENT.md). The [Vercel/Render demo](docs/DEPLOYMENT.md) uses sample data and depends on free-tier services; it is not required to evaluate the repository.
 
 ## Tests
 
-**406 tests backend y 35 escenarios Playwright** en la última evidencia registrada: [STATUS](docs/STATUS.md). Cubren dominio, servicios, contratos HTTP, migraciones/repositorios PostgreSQL, rollback, concurrencia, idempotencia y flujos de navegador. Validación local y [CI de v1.0.0](https://github.com/JulianAscenzi/StockFlow/actions/runs/43548667219) aprobadas para el commit de release `8cfd8c7`.
+**406 backend tests and 35 Playwright scenarios** in the latest recorded evidence: [STATUS](docs/STATUS.md). They cover domain logic, services, HTTP contracts, PostgreSQL migrations/repositories, rollback, concurrency, idempotency, and browser flows. Local validation and [v1.0.0 CI](https://github.com/JulianAscenzi/StockFlow/actions/runs/43548667219) passed for release commit `8cfd8c7`.
 
 ```bash
 (cd backend && ./mvnw test)
@@ -72,46 +72,46 @@ npm --prefix frontend exec -- playwright install --with-deps chromium
 npm --prefix frontend run test:e2e
 ```
 
-Navegador usa backend y PostgreSQL aislados. [Detalles de ejecución](docs/LOCAL_DEVELOPMENT.md#pruebas-de-navegador-aisladas).
+Browser tests run against isolated backend and PostgreSQL instances. [Execution details](docs/LOCAL_DEVELOPMENT.md#pruebas-de-navegador-aisladas).
 
 ## Engineering highlights
 
-- Venta, stock, movimientos y clave idempotente confirman o revierten en una transacción.
-- Bloqueos pesimistas en orden de producto y refresh bajo lock evitan sobreventa y lecturas JPA obsoletas.
-- UUID + fingerprint persistidos recuperan una venta sin repetir descuentos; snapshots preservan su historia.
-- Liveness separada de readiness evita reiniciar JVM sanas cuando cae PostgreSQL.
-- Métricas de éxito después del commit, con etiquetas acotadas; PostgreSQL conserva la verdad comercial.
-- SLOs con cobertura explícita, error budget y alertas burn-rate de dos ventanas.
-- CI promueve el mismo OCI probado, sin rebuild; Helm despliega por digest con SBOM/provenance asociados.
+- Sale, stock, movements, and idempotency key commit or roll back in a single transaction.
+- Pessimistic locks ordered by product ID with lock-scoped refresh prevent overselling and stale JPA reads.
+- Persisted UUID + SHA-256 fingerprint recover a sale without repeating stock deductions; snapshots preserve history.
+- Separate liveness and readiness probes avoid restarting healthy JVMs when PostgreSQL goes down.
+- Success metrics recorded after commit with bounded labels; PostgreSQL remains the source of truth.
+- Explicit-coverage SLOs, error budget, and two-window burn-rate alerts.
+- CI promotes the exact tested OCI image without rebuilding; Helm deploys by digest with attached SBOM/provenance.
 
 ## Reliability experiments
 
-Muestras locales ejecutadas el 2026-10-03, conservadas en [Kubernetes](docs/KUBERNETES.md#resultados-medidos-2026-10-03) y [STATUS](docs/STATUS.md); no son garantías de rendimiento.
+Local samples executed on 2026-10-03, preserved in [Kubernetes](docs/KUBERNETES.md#resultados-medidos-2026-10-03) and [STATUS](docs/STATUS.md); these are point-in-time observations, not performance guarantees.
 
-| Experimento | Resultado observado |
+| Experiment | Observed result |
 | --- | --- |
-| Self-healing | Pod eliminado y reemplazado en 26,59 s; 121 lecturas HTTP 200. |
-| PostgreSQL outage | Liveness UP, readiness DOWN, scraper UP; Compose respondió 503 de infraestructura y recuperó sin reiniciar JVM. Kubernetes retiró endpoints sin reiniciar backend. |
-| Graceful shutdown | Request bloqueada terminó 200; cierre HTTP/JPA/Hikari, salida 143 por SIGTERM, sin SIGKILL. |
-| Rolling deployment / rollback | 232 / 237 lecturas respectivamente, todas HTTP 200. |
-| Liveness failure | JVM suspendida; kubelet reinició la réplica, restartCount 0→1; recuperación en 49,33 s. |
+| Self-healing | Pod deleted and replaced in 26.59 s; 121 HTTP 200 reads. |
+| PostgreSQL outage | Liveness UP, readiness DOWN, scraper UP; Compose returned infrastructure 503 and recovered without restarting the JVM. Kubernetes removed endpoints without restarting the backend. |
+| Graceful shutdown | In-flight blocked request completed with 200; clean HTTP/JPA/Hikari shutdown, exit code 143 on SIGTERM, no SIGKILL. |
+| Rolling deployment / rollback | 232 / 237 reads respectively, all HTTP 200. |
+| Liveness failure | Suspended JVM; kubelet restarted the replica (`restartCount` 0→1); recovered in 49.33 s. |
 
-SLI/SLO provisionales, error budget y burn-rate alerts: [SRE](docs/SRE.md). Diagnóstico: [runbooks](docs/RUNBOOK.md). Operación y empaquetado: [OPERATIONS](docs/OPERATIONS.md), [Helm](docs/HELM.md).
+Provisional SLI/SLO, error budget, and burn-rate alerts: [SRE](docs/SRE.md). Diagnostics: [runbooks](docs/RUNBOOK.md). Operations and packaging: [OPERATIONS](docs/OPERATIONS.md), [Helm](docs/HELM.md).
 
 ## CI / Supply chain
 
 `commit → tests → OCI → smoke → GHCR → digest`
 
-Sólo main/tags estables publican después de todas las validaciones. El OCI lleva tags SHA, SBOM SPDX y provenance SLSA v1; CI verifica el digest remoto. Publicación y consumo anónimo desde kind registrados. Attestations no equivalen a firma independiente ni certificación SLSA. [Contrato y límites](docs/CONTAINER_REGISTRY.md).
+Only `main` and stable tags publish after all validations pass. OCI images carry SHA tags, SPDX SBOMs, and SLSA v1 provenance; CI verifies the remote digest. Publication and anonymous pull from kind are recorded. Attestations are not equivalent to third-party signing or SLSA certification. [Contract and limits](docs/CONTAINER_REGISTRY.md).
 
 ## Cloud / Terraform
 
-Arquitectura AWS diseñada y Terraform implementado, con validación estática y siete tests mock. **Sin despliegue AWS ni provisionamiento permanente**, deliberadamente para evitar costos cloud innecesarios. Comparación ECS/EKS/EC2 y elección ECS Fargate + ALB + RDS documentadas; las pruebas no acreditan operación cloud.
+AWS architecture designed and Terraform implemented, with static validation and seven mock tests. **No AWS deployment or permanent provisioning**, deliberately to avoid unnecessary cloud costs. ECS/EKS/EC2 comparison and the ECS Fargate + ALB + RDS choice are documented; tests do not certify live cloud operation.
 
-[ADR](docs/adr/0001-cloud-runtime.md) · [Terraform](terraform/README.md) · [Costos y supuestos](docs/AWS_COSTS.md).
+[ADR](docs/adr/0001-cloud-runtime.md) · [Terraform](terraform/README.md) · [Costs and assumptions](docs/AWS_COSTS.md).
 
-## Explorar el portfolio
+## Explore the portfolio
 
-[Mapa documental](docs/Inicio.md) · [CV, LinkedIn y entrevista](docs/PORTFOLIO.md) · [Capturas pendientes](docs/images/README.md) · [Roadmap completado y mejoras opcionales](docs/ROADMAP.md) · [Borrador v1.0.0](docs/RELEASE_NOTES_1.0.0.md).
+[Documentation map](docs/Inicio.md) · [CV, LinkedIn, and interview notes](docs/PORTFOLIO.md) · [Pending captures](docs/images/README.md) · [Completed roadmap and optional improvements](docs/ROADMAP.md) · [v1.0.0 draft](docs/RELEASE_NOTES_1.0.0.md).
 
-Licencia [MIT](LICENSE).
+[MIT](LICENSE) License.
